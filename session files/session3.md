@@ -59,3 +59,4 @@ Capturing on 'Loopback: lo'
 
 Silent drops are making the client send retransmission SYN packets. 
 Since there is no RST or any response sent back by the recepient port client will keep sending the SYN till stopped (using netcat )
+Interesting consequence: Even if a server is actively listening on port 9999, new TCP connections will fail because their initial SYN packets are dropped. However, existing established connections can continue exchanging data because their packets don't match --syn
