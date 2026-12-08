@@ -1,12 +1,15 @@
+```
 ❯ nc -lvnp 1234
 Listening on 0.0.0.0 1234
 Connection received on 127.0.0.1 47804
+```
 
+```
 ❯ nc -v 127.0.0.1 1234
 Connection to 127.0.0.1 1234 port [tcp/*] succeeded!
+```
 
-
-
+```
 ❯ tshark -i lo -f "port 1234"
 Capturing on 'Loopback: lo'
     1 0.000000000    127.0.0.1 → 127.0.0.1    TCP 74 47804 → 1234 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=3447705772 TSecr=0 WS=1024
@@ -15,7 +18,7 @@ Capturing on 'Loopback: lo'
     4 37.193017708    127.0.0.1 → 127.0.0.1    TCP 66 47804 → 1234 [FIN, ACK] Seq=1 Ack=1 Win=65536 Len=0 TSval=3447742965 TSecr=256548040
     5 37.193213135    127.0.0.1 → 127.0.0.1    TCP 66 1234 → 47804 [FIN, ACK] Seq=1 Ack=2 Win=65536 Len=0 TSval=256585233 TSecr=3447742965
     6 37.193254442    127.0.0.1 → 127.0.0.1    TCP 66 47804 → 1234 [ACK] Seq=2 Ack=2 Win=65536 Len=0 TSval=3447742965 TSecr=256585233
-
+```
 
 
 ensuring no service is listening on port 1234 
@@ -44,9 +47,10 @@ sudo iptables -I INPUT 1 -i lo -p tcp --dport 9999 --syn -j DROP
 ```
 
 ❯ tshark -i lo -f "port 9999"
-Capturing on 'Loopback: lo'
+
 
 ```
+Capturing on 'Loopback: lo'
 ------
     1 0.000000000    127.0.0.1 → 127.0.0.1    TCP 74 39304 → 9999 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=3586590395 TSecr=0 WS=1024
     2 1.023222395    127.0.0.1 → 127.0.0.1    TCP 74 [TCP Retransmission] 39304 → 9999 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=3586591419 TSecr=0 WS=1024
@@ -59,4 +63,4 @@ Capturing on 'Loopback: lo'
 
 Silent drops are making the client send retransmission SYN packets. 
 Since there is no RST or any response sent back by the recepient port client will keep sending the SYN till stopped (using netcat )
-Interesting consequence: Even if a server is actively listening on port 9999, new TCP connections will fail because their initial SYN packets are dropped. However, existing established connections can continue exchanging data because their packets don't match --syn
+>>*Interesting consequence*: Even if a server is actively listening on port 9999, new TCP connections will fail because their initial SYN packets are dropped. However, existing established connections can continue exchanging data because their packets don't match  **--syn**
