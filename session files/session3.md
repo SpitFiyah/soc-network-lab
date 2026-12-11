@@ -1,3 +1,16 @@
+| Experiment | Scenario |
+|---|---|
+| E01 | Successful TCP connection |
+| E02 | Graceful connection termination |
+| E03 | Connection to a closed port |
+| E04 | Connection to a locally controlled port configured to silently drop packets |
+| E05 | Transfer data over an established TCP connection |
+| E06 | Establish multiple simultaneous TCP connections |
+
+
+
+-------
+**E01**
 ```
 ❯ nc -lvnp 1234
 Listening on 0.0.0.0 1234
@@ -64,3 +77,45 @@ Capturing on 'Loopback: lo'
 Silent drops are making the client send retransmission SYN packets. 
 Since there is no RST or any response sent back by the recepient port client will keep sending the SYN till stopped (using netcat )
 >>*Interesting consequence*: Even if a server is actively listening on port 9999, new TCP connections will fail because their initial SYN packets are dropped. However, existing established connections can continue exchanging data because their packets don't match  **--syn**
+---
+
+**SENDING KNOWN AMOUNT OF DATA OVER TCP**
+
+set up a listener on port 1234:
+
+```
+❯ nc -lvnp 1234
+Listening on 0.0.0.0 1234
+Connection received on 127.0.0.1 48190
+```
+---
+Start capturing packets using tshark on port 1234
+```
+tshark -i lo -f " port 1234 " -w knwondata.pcapng
+```
+----
+pipe data from /dev/zero stdout to stdin for netcat (512 bytes)
+```
+head -c 512 /dev/zero | nc -N 127.0.0.1 1234
+```
+----
+Captured packets 
+>> ``` wireshark -r knowndata.pcapng ```
+```
+1	0.000000000	127.0.0.1	127.0.0.1	TCP	74	48190 → 1234 [SYN] Seq=0 Win=65495 Len=0 MSS=65495 SACK_PERM TSval=216775477 TSecr=0 WS=1024
+2	0.000028778	127.0.0.1	127.0.0.1	TCP	74	1234 → 48190 [SYN, ACK] Seq=0 Ack=1 Win=65483 Len=0 MSS=65495 SACK_PERM TSval=1850713911 TSecr=216775477 WS=1024
+3	0.000068285	127.0.0.1	127.0.0.1	TCP	66	48190 → 1234 [ACK] Seq=1 Ack=1 Win=65536 Len=0 TSval=216775478 TSecr=1850713911
+4	0.002184355	127.0.0.1	127.0.0.1	TCP	578	48190 → 1234 [PSH, ACK] Seq=1 Ack=1 Win=65536 Len=512 TSval=216775480 TSecr=1850713911
+5	0.002204318	127.0.0.1	127.0.0.1	TCP	66	1234 → 48190 [ACK] Seq=1 Ack=513 Win=65536 Len=0 TSval=1850713914 TSecr=216775480
+6	0.002752243	127.0.0.1	127.0.0.1	TCP	66	48190 → 1234 [FIN, ACK] Seq=513 Ack=1 Win=65536 Len=0 TSval=216775480 TSecr=1850713914
+7	0.002797103	127.0.0.1	127.0.0.1	TCP	66	1234 → 48190 [FIN, ACK] Seq=1 Ack=514 Win=65536 Len=0 TSval=1850713914 TSecr=216775480
+8	0.002821861	127.0.0.1	127.0.0.1	TCP	66	48190 → 1234 [ACK] Seq=514 Ack=2 Win=65536 Len=0 TSval=216775480 TSecr=1850713914
+```
+---
+*PACKETWISE  ANALYSIS*
+```
+Total packets captured = 8
+
+PACKET 1 :
+sender/client opens a random port *48190* 
+```

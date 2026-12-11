@@ -26,6 +26,12 @@ Kya aisa possible hai? Agar haan, toh kyun?**
 ```
 Yes, Since Wireshark works at network interface layer , tou before packets reach Kernel wireshark can capture the packets  , thus making the scenario possible where
 packet is visible in wireshark and firewall at kernel level dropping the same packet and not then reaching the application it was destined for```
+---
 
-Q4 — **Critical thinking
+**Q4 — **Critical thinking
 Agar iptables ek user-space utility hai, toh command execute hone aur terminate hone ke baad bhi firewall rules kaise kaam karte rehte hain?**
+**
+```
+iptables makes sys calls to the kernel to update its firewall rules , after the exceution & termination of iptables utility kernel makes sure that that the rules are enforced. 
+```
+>> Iptables utility does not make the firewall changes directly  , enforcement of firewall rules is the responsibility of Kernel.
