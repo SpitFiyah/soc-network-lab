@@ -26,6 +26,13 @@ Kya aisa possible hai? Agar haan, toh kyun?**
 ```
 Yes, Since Wireshark works at network interface layer , tou before packets reach Kernel wireshark can capture the packets  , thus making the scenario possible where
 packet is visible in wireshark and firewall at kernel level dropping the same packet and not then reaching the application it was destined for```
+>>  CORRECTION: Wireshark does not capture packets before they reach the kernel.
+It uses kernel-level packet capture mechanisms (such as AF_PACKET on Linux)
+to obtain packet copies before certain Netfilter hooks process them.
+Therefore, a packet may be visible in Wireshark even if it is subsequently
+dropped by the firewall and never delivered to the destination application.
+
+Key takeaway: Packet captured ≠ Packet accepted by the firewall.
 ---
 
 **Q4 — **Critical thinking
