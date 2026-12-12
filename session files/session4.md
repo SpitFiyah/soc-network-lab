@@ -12,6 +12,8 @@ D. DNS resolver
 Suppose Firefox aur curl simultaneously ek hi server ke port 443 se connected hain.
 Kernel ko kaise pata chalega ki incoming TCP data Firefox ko deliver karna hai ya curl ko?
 **
+---
+```
 ANS:- TCP DEMULTIPLICATION INVOLVES TCP 4 TUPLE = (SOURCE IP, SOURCE PORT
                                                   DESTINATION IP , DEST. PORT 
                                                    )
@@ -42,3 +44,41 @@ Agar iptables ek user-space utility hai, toh command execute hone aur terminate 
 iptables makes sys calls to the kernel to update its firewall rules , after the exceution & termination of iptables utility kernel makes sure that that the rules are enforced. 
 ```
 >> Iptables utility does not make the firewall changes directly  , enforcement of firewall rules is the responsibility of Kernel.
+----
+
+Q1 — Performance
+**Suppose ek network card har second 500,000 packets receive kar raha hai.**
+
+**Agar har packet ke liye separate hardware interrupt generate ho, toh system performance par kya impact ho sakta hai? NAPI is situation mein kaise useful hoga?**
+
+```
+```
+
+Q2 — Packet metadata
+L**inux kernel ne ek packet ko internally mark kiya:
+Packet mark = 10**
+
+**Packet ke IP aur TCP headers unchanged hain.
+**
+**Agar tum doosri machine par Wireshark se packet capture karo, toh kya tumhe Packet mark = 10 visible hoga
+
+
+Q3 — Troubleshooting
+S**uppose tumhare system par:
+NIC is receiving packets.
+Wireshark is capturing packets.
+Application is not receiving packets.**
+
+**Firewall ke alawa aur kaunse possible reasons ho sakte hain?
+**
+**At least do hypotheses propose karo. Abhi verify karne ke commands nahi chahiye, sirf reasoning.**
+
+
+Q4 — Reconstruct the packet flow
+In components ko correct logical order mein arrange karo, assuming an incoming packet is accepted and delivered to a local TCP application:
+A. Application
+B. Network driver
+C. TCP processing
+D. NIC
+E. Netfilter and routing
+F. Kernel packet representation (sk_buff)
